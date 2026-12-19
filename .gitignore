@@ -1,0 +1,11 @@
+data/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+results/*.pt
+results/error_examples.csv
+results/.cache/
+training_stdout.log
+training_stderr.log
+patch_notebook.py
+patch_resume.py
