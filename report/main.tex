@@ -7,17 +7,17 @@
 \IEEEauthorblockA{Deep Learning in Cybersecurity, Assignment 1, CS-2430}}
 \maketitle
 \begin{abstract}
-This study examines how data preparation affects binary intrusion detection on CIC-IDS2017. We audited 2.83 million flows, identified duplicate and conflicting records, and built stratified training, validation and test partitions after removing redundant features and ambiguous examples. Learned preprocessing and model selection used training or validation data only. Weighted logistic regression, histogram gradient boosting and a two-hidden-layer PyTorch multilayer perceptron were compared. Gradient boosting achieved the highest test average precision, 0.999899, and an F1 score of 0.997251. The deliberately leaky comparison contained 59,077 exact raw test rows also present in training, but its average precision was lower. Strong aggregate scores do not prove that a detector is trustworthy; split independence, attack-specific errors and transparent evaluation remain essential.
+We studied how data preparation changes the results of intrusion detection on CIC-IDS2017. The dataset has 2.83 million network flows. First, we checked for duplicate rows, conflicting labels and other data problems. We cleaned the data before making the training, validation and test sets. We used only training data to fit preprocessing and validation data to choose model settings. We compared logistic regression, histogram gradient boosting and a PyTorch multilayer perceptron (MLP). Gradient boosting gave the best test results: average precision (AP) was 0.999899 and F1 was 0.997251. In our second experiment, we kept data leakage on purpose. It had 59,077 exact test rows also found in training, but AP was lower. We also checked errors for each attack type because a high overall score can hide weak detection of some attacks.
 \end{abstract}
 \begin{IEEEkeywords}
 intrusion detection, data leakage, CIC-IDS2017, MLP, average precision
 \end{IEEEkeywords}
 \section{Introduction}
-An intrusion detection system (IDS) classifies network activity using observed traffic characteristics. A vendor's claim of 99.9\% accuracy appears persuasive, but if training and test data contain copies of the same flows, or test data influences feature processing and model configuration, the result measures familiarity with the evaluation data rather than generalization. Arp et al. discuss these methodological problems in security machine learning \cite{arp}. CIC-IDS2017 is a useful benchmark, but its experimental conditions and documented labelling problems require care \cite{cic,engelen}.
+An intrusion detection system (IDS) uses network traffic information to decide if a flow is normal or an attack. Suppose a vendor reports 99.9\% accuracy. We cannot judge that result without knowing how the data was split. If the same rows are in training and testing, the model can see familiar examples during the test. Another problem is fitting preprocessing or choosing model settings using the test set. Arp et al. describe these mistakes in security machine learning \cite{arp}. CIC-IDS2017 is a useful test dataset, but it also has known problems with labels and the way traffic was collected \cite{cic,engelen}.
 
-We evaluate three models under a controlled, repeatable protocol. BENIGN maps to zero and every attack family maps to one; the original attack label remains available for error analysis. Our objectives are to identify dataset problems, determine whether a multilayer perceptron (MLP) offers an advantage over classical models, and assess what changes when data leakage is deliberately introduced. The primary performance measure is average precision (AP), used as PR-AUC. Results are interpreted alongside split checks, attack-specific errors and computational cost.
+We compare three models using the same data split. Normal traffic (BENIGN) has label 0 and all attack types have label 1. We keep the original labels for the error analysis. The main questions are whether the data needs cleaning, whether an MLP performs better than simpler models, and how leakage changes the results. Our main metric is average precision (AP), used here as PR-AUC. We also compare F1, false alarms, errors by attack type and running time.
 \section{Data}
-The official MachineLearningCSV archive was used instead of PCAP files or generated labelled flows. Its MD5 checksum matched the supplied file. The eight capture-session CSV files contain 2,830,743 rows and 78 numeric features. Each row represents a flow rather than an individual packet. Source capture sessions were retained as audit metadata but not used as model features.
+We downloaded the official MachineLearningCSV archive and checked its MD5 hash against the supplied checksum. It matched. There are eight CSV files with 2,830,743 rows and 78 numeric features. A row describes a network flow, not a single packet. We kept the source file names to check the data later. They are not model inputs.
 \begin{table}[!t]\caption{Raw flows by capture day}\label{tab:days}
 \centering\begin{tabular}{lrr}\toprule Day & Benign & Attack\\\midrule
 Monday & 529,918 & 0\\
@@ -26,7 +26,7 @@ Wednesday & 440,031 & 252,672\\
 Thursday & 456,752 & 2,216\\
 Friday & 414,322 & 288,923\\\bottomrule
 \end{tabular}\end{table}
-Monday provides 529,918 benign-only flows (Table~\ref{tab:days}). The dataset design intentionally excludes induced attacks on that day. Normal activity is useful for studying false alarms and the diversity of legitimate traffic. Other capture days contain different attack families, a distribution that also limits conclusions about generalization across days.
+Monday has 529,918 flows and no attack labels (Table~\ref{tab:days}). This is how that day was set up in the dataset. Normal flows help us study false alarms. The attack types also vary by day, so a random split cannot show how well the model works on a new capture day.
 \begin{table}[!t]\caption{Audit findings before cleaning}\label{tab:audit}
 \centering\begin{tabular}{p{0.48\columnwidth}r}\toprule Issue & Count\\\midrule
 Extra exact duplicate rows & 331,200\\
@@ -39,25 +39,25 @@ Constant features & 8\\
 Duplicate feature columns & 14\\
 Web attack rows with encoding issue & 2,180\\\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:audit} summarizes the main audit findings. Duplicate rows are especially dangerous, because random splitting can put copies on both sides of the evaluation boundary. A model may then classify familiar records without learning transferable behavior. Conflicting records create ambiguity about the expected target. Rate features contain NaN and infinity. Most negative values are initialization-window sentinels, rather than automatically invalid observations. Redundant columns do not add information and may obscure duplicates when column removal occurs in the wrong order.
+Table~\ref{tab:audit} lists the problems we found. Duplicate rows can appear in both the training and test sets. Some rows have the same features but different labels, so their correct class is unclear. We found NaN and infinite values in the rate features. Most negative values are special markers for the initial window size. They should not all be treated as bad data. We also found columns that repeat other features. The order of cleaning matters because removing a column can create new duplicates.
 \section{Method}
 \subsection{Cleaning and split design}
-Column names were stripped of whitespace. Fourteen redundant columns were identified without consulting labels, including the repeated forward header-length feature. Destination Port was removed to reduce the possibility of a testbed-specific shortcut. The remaining 63 features were used in deterministic cleaning: infinities became missing values, web attack labels were normalized by attack suffix, and negative values were clipped at zero except the initialization-window sentinel of minus one.
+First, we removed spaces around column names. We found 14 duplicate feature columns without looking at the labels, including a repeated forward header-length feature. We also removed Destination Port because a model might learn patterns specific to the test network. This left 63 features. We changed infinite values to missing values, fixed the web attack label names using the attack suffix, and set negative values to zero. The special value -1 for the initial window was kept.
 
-Exact duplicates were removed after column removal and value normalization. All rows with identical vectors but conflicting original attack labels were excluded rather than arbitrarily assigning a target. This order matters: two records with distinct destination ports can become identical after removing the port. Removing duplicates before removing the port would fail to detect these records. After normalization there were 630,961 duplicate extras and 311 conflicting groups comprising 83,116 rows. The counts overlap and must not be added. The cleaned dataset contained 2,199,160 flows.
+Next, we removed exact duplicates and excluded groups with the same features but different original attack labels. We did this after removing columns and fixing values. For example, two rows may have different destination ports but become identical after we remove that feature. At this stage we counted 630,961 extra duplicate rows and 311 conflicting groups containing 83,116 rows. These counts overlap, so we cannot add them together. After cleaning, 2,199,160 flows remained.
 
-A fixed seed of 42 determined the 70/15/15 split. Stratification used the repaired original attack labels to preserve the rare attack categories. Table~\ref{tab:split} gives the resulting sizes.
+We used a random seed of 42 for the 70/15/15 split. We stratified by the fixed original attack labels, so even rare attacks are represented when possible. The sizes are in Table~\ref{tab:split}.
 \begin{table}[!t]\caption{Clean split sizes}\label{tab:split}
 \centering\begin{tabular}{lrrr}\toprule Split & Total & Benign & Attack\\\midrule
 Train & 1,539,412 & 1,304,087 & 235,325\\
 Validation & 329,874 & 279,447 & 50,427\\
 Test & 329,874 & 279,447 & 50,427\\\bottomrule
 \end{tabular}\end{table}
-A compressed split manifest stores source row indices, source files, hashes and split assignment. The intersection of cleaned feature-vector hashes is zero for each of the three pairs before fitted preprocessing. A scikit-learn pipeline fits median imputation, zero-variance filtering and standard scaling only on training data. Validation and test records are transformed using the fitted statistics. The final model inputs have 62 numeric features. Unlike fixed value repairs, imputation and scaling estimate parameters from data; fitting on a held-out partition would transfer information to training.
+We saved a compressed split manifest with source row indices, file names, hashes and the split for each row. We compared the cleaned feature hashes for every pair of splits. There were no matches before fitted preprocessing. We then used a scikit-learn pipeline with median imputation, a zero-variance filter and standard scaling. We fitted it on training data only and used the same fitted values on validation and test data. The final input has 62 numeric features. Fitting imputation or scaling on the test set would let information from that set enter the training process.
 
-After conversion to float32, a second hash check found 61 common groups between train and validation, 62 between train and test, and 26 between validation and test. Investigation of all 149 groups confirmed that the original cleaned vectors differ. Every equality was caused by numerical rounding during or after scaling to float32, not copied raw rows, imputation or constant-feature removal. This is a finite-precision limitation; it does not invalidate the zero intersection of cleaned source vectors, but we do not claim perfect uniqueness of transformed inputs. No test score was used to redesign the pipeline.
+We checked the hashes again after converting the model inputs to float32. There were 61 matching groups between train and validation, 62 between train and test, and 26 between validation and test. We checked all 149 groups against the cleaned data. The source vectors were different in every case. The matches came from rounding during or after scaling to float32, not from copied raw rows, imputation or dropping constant features. We therefore report zero overlap in the cleaned vectors, but some overlap in the final numerical inputs. We did not use test scores to change the pipeline.
 \subsection{Classical baselines}
-Weighted logistic regression establishes the performance of a linear decision boundary. Histogram gradient boosting represents nonlinear threshold effects and interactions that often occur in engineered tabular flow features. Both use the same preprocessing and partitions as the MLP. Tuning used a fixed stratified subset of 150,000 training records. Validation AP selected the configuration, then the selected model was fitted on all training rows.
+Logistic regression is our linear baseline. Histogram gradient boosting can learn nonlinear rules in tabular data. Both models use the same data and preprocessing as the MLP. We tested the settings on a fixed stratified sample of 150,000 training flows. We chose the best setting using validation AP and then trained the selected model on the full training set.
 \begin{table}[!t]\caption{Validation AP during baseline tuning}\label{tab:tune}
 \centering\begin{tabular}{llr}\toprule Model & Parameter & AP\\\midrule
 Logistic regression & $C=0.1$ & 0.958885\\
@@ -67,13 +67,13 @@ Gradient boosting & 15 leaves & 0.999780\\
  & 31 leaves & 0.999857\\
  & 63 leaves & 0.999870\\\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:tune} reports all values tested. Gradient boosting used 100 iterations, learning rate 0.1 and balanced class weights. Logistic regression used balanced class weights and a 400-iteration limit. Its final fit reached that limit; its score should not be interpreted as an upper bound for linear methods.
+The tested settings are shown in Table~\ref{tab:tune}. Gradient boosting used 100 iterations, a learning rate of 0.1 and balanced class weights. Logistic regression also used balanced class weights, with a limit of 400 iterations. It reached this limit during the final fit. More iterations or another linear model might give a different result.
 \subsection{Multilayer perceptron}
-The PyTorch model has 62 inputs, hidden layers of 128 and 64 neurons, ReLU activations, dropout of 0.2 after each hidden layer and one output logit. There are 16,385 trainable parameters. The custom loop uses Adam, learning rate 0.001, weight decay $10^{-4}$, batch size 4,096 and at most 20 epochs. Early stopping monitors validation AP with patience four and retains the best checkpoint. Test data must not determine when to stop training.
+Our PyTorch MLP has 62 inputs, two hidden layers with 128 and 64 neurons, and one output logit. Both hidden layers use ReLU and dropout of 0.2. The network has 16,385 trainable parameters. We wrote a training loop with Adam, a learning rate of 0.001, weight decay of $10^{-4}$ and a batch size of 4,096. We allowed up to 20 epochs. Early stopping checks validation AP with patience four and saves the best checkpoint. Test results are not used to stop training.
 
-Weighted binary cross-entropy with logits addresses class imbalance. The positive weight is the ratio of benign to attack counts in training, 5.54164. It increases the contribution of attack examples to the loss, without resampling rows or using held-out class proportions. The positive weight is not a decision threshold.
+For the loss function we used weighted binary cross-entropy with logits. Normal flows are more common than attacks. We calculated the positive weight from the training set: the number of benign flows divided by the number of attack flows was 5.54164. This gives attack errors more weight during training. We did not resample the rows or use validation and test class counts. The positive weight is separate from the prediction threshold.
 
-Three runs use seeds 42, 123 and 2027 and identical settings. Seed 42 was predeclared for the final comparison, rather than choosing a seed by its test score.
+We trained the MLP three times using seeds 42, 123 and 2027. All other settings were the same. We chose seed 42 for the final comparison before we saw the test scores.
 \begin{table}[!t]\caption{MLP validation AP by seed}\label{tab:seeds}
 \centering\begin{tabular}{rrr}\toprule Seed & Best AP & Training (s)\\\midrule
 42 & 0.997884 & 162.00\\
@@ -82,25 +82,25 @@ Three runs use seeds 42, 123 and 2027 and identical settings. Seed 42 was predec
 Mean & 0.997948 & 160.93\\
 Sample SD & 0.000058 & 0.99\\\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:seeds} shows little variation across these seeds. This finding reflects initialization stability on the same partition, not robustness across different datasets or capture sessions.
+The validation AP changed very little between these runs (Table~\ref{tab:seeds}). This shows that our results are similar for different initial weights on the same split. We have not tested them on a different dataset or capture session.
 \section{Results}
 \subsection{Model comparison}
-Decision thresholds maximize validation F1 and were frozen before test evaluation: 0.730970, 0.815297 and 0.641299 for logistic regression, gradient boosting and MLP respectively. AP emphasizes precision and recall across decision thresholds. Accuracy alone is inadequate because a detector that predicts only benign would achieve 84.71\% accuracy on this test data while detecting no attacks.
+We selected each prediction threshold using the highest F1 on validation data and kept it fixed for testing. The thresholds were 0.730970 for logistic regression, 0.815297 for gradient boosting and 0.641299 for MLP. AP measures precision and recall across thresholds. Accuracy by itself can be misleading: predicting every test flow as benign would give 84.71\% accuracy but detect no attacks.
 \begin{table*}[!t]\caption{Final clean test performance and computational cost}\label{tab:results}
-\centering\begin{tabular}{lrrrrrrrr}\toprule
+\centering\small\setlength{\tabcolsep}{4.5pt}\begin{tabular}{lrrrrrrrr}\toprule
 Model & PR-AUC & F1 & Precision & Recall & FPR & ROC-AUC & Train (s) & Inference (s/10k)\\\midrule
 Logistic regression & 0.968142 & 0.907015 & 0.926996 & 0.887878 & 0.012618 & 0.992581 & 47.34 & 0.00102\\
 Gradient boosting & 0.999899 & 0.997251 & 0.998113 & 0.996391 & 0.000340 & 0.999982 & 26.45 & 0.02562\\
 MLP (seed 42) & 0.997681 & 0.981169 & 0.979183 & 0.983164 & 0.003772 & 0.999491 & 162.00 & 0.00497\\\bottomrule
 \end{tabular}\end{table*}
-Gradient boosting had the highest validation and test AP (Table~\ref{tab:results}). It also had the highest F1 and lower training cost than the MLP. Its inference was slower per 10,000 flows, which could matter under different throughput requirements. Inference was measured on validation data to avoid repeated test predictions. Hardware was Windows 11, CPU-only PyTorch, AMD 12 logical CPUs with four computation threads. Training all MLP seeds took 482.79 seconds. Timings exclude preparation and tuning; they are specific to this machine.
-\begin{figure}[!t]\centering
-\includegraphics[width=\columnwidth]{learning_curves.png}
+Gradient boosting had the best validation and test AP, and the highest F1 (Table~\ref{tab:results}). It also trained faster than the MLP. However, it needed more time to predict 10,000 flows. We measured prediction time on validation data to avoid repeated test predictions. The computer ran Windows 11 with an AMD processor (12 logical CPUs). PyTorch ran on CPU with four computation threads. The three MLP runs took 482.79 seconds in total. The times in the table exclude data preparation and tuning, so they describe this computer and this experiment.
+\begin{figure*}[!t]\centering
+\includegraphics[width=.82\textwidth]{learning_curves.png}
 \caption{Weighted training and validation loss for seed 42, and validation AP by epoch for all seeds.}\label{fig:learning}
-\end{figure}
-Fig.~\ref{fig:learning} shows improvement in training and validation objectives. For seed 42, training loss decreased from 0.2424 to 0.0549, and best validation AP occurred at epoch 19. The other curves remain close but not identical.
+\end{figure*}
+In Fig.~\ref{fig:learning}, the training loss for seed 42 falls from 0.2424 to 0.0549. Its best validation AP is at epoch 19. Results for the other two seeds follow a similar pattern.
 \subsection{False alarms and errors}
-Gradient boosting obtained 279,352 true negatives, 95 false positives, 182 false negatives and 50,245 true positives (Fig.~\ref{fig:cm}). Its FPR of 0.000340 implies approximately 340 false alerts per million benign flows. For a million total flows with the same benign fraction as our test set, the estimate is about 288 false alerts per day. The amount depends on the deployment's actual traffic mix. MLP and logistic regression respectively generate approximately 3,772 and 12,618 false alerts per million benign flows.
+On the test set, gradient boosting correctly classified 279,352 benign and 50,245 attack flows. It gave 95 false alarms and missed 182 attacks (Fig.~\ref{fig:cm}). The false positive rate (FPR) is 0.000340, or about 340 false alarms per million benign flows. If a network has one million total flows per day and the same benign proportion as our test set, we estimate about 288 false alarms per day. The actual number depends on the traffic. MLP and logistic regression would give about 3,772 and 12,618 false alarms per million benign flows, respectively.
 \begin{figure}[!t]\centering
 \includegraphics[width=.85\columnwidth]{confusion_matrix.png}
 \caption{Gradient boosting confusion matrix on the clean test partition; entries are counts of flows.}\label{fig:cm}
@@ -122,13 +122,13 @@ Web Brute Force & 208 & 220 & 94.55\%\\
 Web SQL Injection & 2 & 3 & --\\
 Web XSS & 91 & 98 & 92.86\%\\\bottomrule
 \end{tabular}\end{table}
-Table~\ref{tab:attack} demonstrates the importance of attack-specific analysis. Bot accounts for 95 of the 182 false negatives, even though aggregate AP is almost one. DoS Hulk contributed 42 misses. Heartbleed, Infiltration and SQL Injection are reported as detected/total counts only because their small denominators cannot support meaningful recall conclusions.
+Bot was the most difficult common attack type for gradient boosting (Table~\ref{tab:attack}). It missed 95 of the 210 Bot flows. These make up 95 of all 182 missed attacks. DoS Hulk was responsible for another 42 misses. Heartbleed, Infiltration and SQL Injection have very few examples in the test set. We give the detected and total counts without drawing conclusions from their recall percentages.
 
-We inspected a fixed-seed sample of ten false negatives and ten false positives. Six false negatives were Bot, two DoS Hulk, one PortScan and one XSS. The median duration was 444 microseconds among sampled false negatives and 31,550,182 microseconds among sampled false positives. The respective median forward packet counts were 2 and 4.5; median backward packet counts were 1 and 0. Several missed attack flows had very low attack scores, suggesting that a threshold adjustment alone may not correct these errors without increasing false positives. These small-sample summaries are exploratory rather than causal findings; they indicate that low-volume flows and certain longer benign flows may warrant more detailed analysis.
+We used a fixed seed to select ten false negatives and ten false positives for a closer look. Six of the missed attacks were Bot, two were DoS Hulk, one was PortScan and one was XSS. Median flow duration was 444 microseconds for the missed attacks and 31,550,182 microseconds for the false alarms. Their median forward packet counts were 2 and 4.5, and backward packet counts were 1 and 0. Some missed attacks had very low scores. Lowering the threshold could increase false alarms without fixing all these errors. This is a small sample, so we cannot say that these features caused the errors. Short, low-volume attack flows and some longer normal flows need more study.
 \section{Leakage Experiment}
-The intentionally naive pipeline keeps duplicate raw rows and conflicting examples. The same deterministic column and value policy is applied, but the imputer, variance filter and scaler are fitted on all rows before a random 70/15/15 split. Gradient boosting uses the same selected 63-leaf, 100-iteration configuration. Its threshold is selected on its own validation partition.
+In the second experiment, we kept duplicate and conflicting rows to show what happens with a poor preparation method. We used the same rules for fixing columns and values. However, we fitted the imputer, variance filter and scaler on all rows before a random 70/15/15 split. We trained gradient boosting with the same 63 leaves and 100 iterations. Its prediction threshold came from its own validation set.
 
-Of 424,612 naive test flows, 59,077 exact raw rows had a copy in training (13.91\%), including the original features and label. After deterministic feature cleaning, 103,983 test rows shared a feature vector with training (24.49\%), and 103,947 shared both the vector and binary label. This is clear evidence of invalid split independence.
+The second test set had 424,612 flows. We found exact copies of 59,077 of these rows (13.91\%) in training, including all original features and the label. After fixed feature cleaning, 103,983 test rows (24.49\%) had matching feature vectors in training. For 103,947 rows, the binary label also matched. These splits are not independent.
 \begin{table}[!t]\caption{Clean versus intentionally leaky gradient boosting}\label{tab:leak}
 \centering\begin{tabular}{lrr}\toprule Metric & Clean & Naive\\\midrule
 AP & 0.999899 & 0.998691\\
@@ -140,33 +140,34 @@ ROC-AUC & 0.999982 & 0.999866\\
 Training (s) & 26.45 & 35.65\\
 Inference (s/10k) & 0.02562 & 0.03206\\\bottomrule
 \end{tabular}\end{table}
-The naive pipeline did not inflate every metric (Table~\ref{tab:leak}). AP declined by 0.001208 and precision by 0.002825, while recall rose slightly and FPR more than tripled. Precision changed most in absolute terms among the principal classification metrics. Since the naive corpus preserves ambiguous labels and many repeated examples, its population and weighting of individual patterns differ. This comparison combines duplication, conflicting-label retention and preprocessing leakage, so it cannot establish the causal contribution of any one factor. The naive numbers are not valid generalization evidence whether they are higher or lower. A reviewer can detect this problem by examining split order, requesting row hashes and manifests, and checking that preprocessing and threshold selection use the correct partitions.
+Table~\ref{tab:leak} shows that leakage did not make every score higher. AP fell by 0.001208 and precision fell by 0.002825. Recall increased a little, while the false positive rate more than tripled. Precision had the largest absolute change among the main classification metrics. The second dataset has repeated rows and unclear labels, so some patterns have more weight than others. We changed three things together: duplicate removal, conflicting-label removal and fitting preprocessing. We cannot tell how much each mistake affected the score on its own. Even if the score were higher, the test would still be invalid. A reviewer should check the split order, compare row hashes, and verify which data was used to fit preprocessing and choose thresholds.
 \section{Discussion and Limitations}
-The high gradient boosting score is a within-dataset measurement, not a universal assurance of detection. The prescribed random stratified split retains examples from shared capture conditions. It does not test an independent network or a chronologically separate capture day. Removing destination ports reduces a possible shortcut but cannot eliminate every testbed artifact. Known CIC-IDS2017 labelling errors remain a limitation even after removing conflicting vectors.
+Our high gradient boosting score applies to CIC-IDS2017 with this random split. The training and test data can contain traffic collected under similar conditions. We did not test on a separate network or a new capture day. Removing Destination Port helps reduce one possible shortcut, but other patterns specific to the test network can remain. Known label errors in CIC-IDS2017 may still affect the results after cleaning.
 
-The MLP learned a strong classifier but did not improve on gradient boosting here. The tree ensemble takes advantage of nonlinear thresholds in engineered tabular features and generates fewer false alerts. Its inference time is higher, which matters for deployment. Logistic regression's convergence warning limits comparisons with other potential linear configurations. We report this instead of changing it after inspecting the test scores.
+The MLP performed well, but gradient boosting was better for this experiment. Flow features are tabular, and the tree model can learn nonlinear rules from them. It gave fewer false alarms, although its prediction time was longer. Logistic regression reached its iteration limit. We report that warning instead of changing its settings after checking the test results.
 
-The 62 train-test numerical groups that became identical after float32 transformation do not represent exact copied raw rows. We diagnosed this after the run and did not silently remove test examples or retrain to optimize the test result. A separately predeclared experiment with a lossless or higher-precision transformation could measure their effect. A future session-based holdout, independently collected traffic and a larger number of rare attack examples would provide stronger evidence.
+The 62 matches between final train and test inputs came from numerical rounding, not exact copies of the cleaned source rows. We found this after the run. We kept the test set and models unchanged. A future experiment could use higher precision with its method fixed before evaluation. We would also need a separate capture-session test, traffic from another network and more examples of rare attacks.
 \section{Conclusion}
-The audit demonstrated substantial duplication, conflicting targets, invalid values and redundant features. Cleaning before splitting produced zero intersections between raw cleaned feature-vector hashes. Gradient boosting achieved AP 0.999899 and F1 0.997251 while missing a significant share of Bot flows. The deliberately leaky pipeline contained thousands of copied test records and did not improve overall AP. A 99.9\% accuracy claim is therefore not meaningful without a clear evaluation protocol, split-independence checks and an attack-specific error analysis.
+We found many duplicate rows, conflicting labels, invalid values and duplicate columns in CIC-IDS2017. Cleaning the data before splitting gave zero matching hashes between the cleaned source sets. Gradient boosting had the highest AP (0.999899) and F1 (0.997251), but missed many Bot flows. The experiment with leakage had thousands of copied test rows and lower overall AP. To judge a claim of 99.9\% accuracy, we need to check the data split, preprocessing and errors for individual attack types.
 \begin{thebibliography}{00}
 \bibitem{cic} I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, Toward generating a new intrusion detection dataset and intrusion traffic characterization, International Conference on Information Systems Security and Privacy, 2018. Dataset: \url{https://www.unb.ca/cic/datasets/ids-2017.html}.
 \bibitem{engelen} G. Engelen, V. Rimmer, and W. Joosen, Troubleshooting an intrusion detection dataset: The CICIDS2017 case study, 2021.
 \bibitem{arp} D. Arp et al., Dos and don'ts of machine learning in computer security, USENIX Security Symposium, 2022.
 \end{thebibliography}
 \clearpage
+\onecolumn
 \appendices
 \section{Evidence}
-The executed notebook preserves the actual code, execution counters and output. The screenshot below was captured from the exported notebook in Chrome. The subsequent pages reproduce all executed code and outputs in a readable PDF rendering; those pages are rendered evidence, not direct screen captures.
+The executed notebook contains the code, execution counters and outputs from the experiment. Fig.~\ref{fig:evidence} is a screenshot taken in Chrome from the exported notebook. The following pages contain PDF renders of the actual notebook code and outputs. They are not direct screenshots.
 \begin{figure}[!h]
 \centering
-\includegraphics[width=\columnwidth]{evidence/cell_03.png}
-\caption{Actual browser capture of executed notebook cell 3.}
+\includegraphics[width=.95\textwidth,trim=0 390pt 0 0,clip]{evidence/cell_03.png}
+\caption{Browser screenshot of executed notebook cell 3.}\label{fig:evidence}
 \end{figure}
 \section{Contribution and AI disclosure}
-Almas Gabdisalim prepared the environment and downloaded the course data (initial setup commit 2f49cb1). AI-assisted implementation and experiment execution are recorded in commit b19d673. According to the student, the instructor permits AI assistance. ChatGPT/Codex helped write and run the notebook, diagnose numerical overlap, and draft the report.
+Almas Gabdisalim set up the project and downloaded the dataset (Git commit 2f49cb1). The AI-assisted implementation and experiment are in commit b19d673. The student confirmed that AI assistance is allowed by the instructor. ChatGPT/Codex helped write and run the notebook, check rounding and prepare this report.
 
-The group plans the following division of independent review and defense: Almas Gabdisalim --- technical implementation, preprocessing, leakage checks, model training and reproducibility; Farkhad Akanov --- exploratory analysis, model comparison, error analysis and interpretation; Abylaikhan Sapargaliuly --- dataset description, evidence organization, report formatting and submission checklist. These are assigned responsibilities, not verified completed individual contributions. Each student should confirm their own work and record it in Git before submission.
+The planned work for independent review and defense is: Almas Gabdisalim (implementation, preprocessing, training and leakage checks); Farkhad Akanov (data analysis, model comparison and error analysis); Abylaikhan Sapargaliuly (dataset description, evidence, formatting and submission checklist). These are planned roles. Each member needs to confirm the work they personally completed and record it in Git.
 \clearpage
 \includepdf[pages=-,pagecommand={}]{notebook_evidence_rendered.pdf}
 \end{document}
