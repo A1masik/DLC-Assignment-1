@@ -1,5 +1,5 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{graphicx,booktabs,amsmath,url}
+\usepackage{graphicx,booktabs,amsmath,url,pdfpages}
 \graphicspath{{figures/}}
 \begin{document}
 \title{Leakage-Free Data Preparation and MLP-Based Intrusion Detection on CIC-IDS2017}
@@ -157,12 +157,16 @@ The audit demonstrated substantial duplication, conflicting targets, invalid val
 \clearpage
 \appendices
 \section{Evidence}
-The executed notebook and exported HTML contain actual code, output and execution counters for all tasks. Insert genuine notebook screenshots, with numbered captions, before submission. Task 1: label distribution, duplicate counting, audit table. Task 2: deduplication counts, fit/transform pipeline, zero raw overlap and split sizes. Task 3: hyperparameter loop and results. Task 4: model class, training loop, learning curves, three seeds and timings. Task 5: final metrics, confusion matrix and per-attack recall. Task 6: naive pipeline, copy counts and comparison. No screenshot should be presented as captured before it has genuinely been captured.
+The executed notebook preserves the actual code, execution counters and output. The screenshot below was captured from the exported notebook in Chrome. The subsequent pages reproduce all executed code and outputs in a readable PDF rendering; those pages are rendered evidence, not direct screen captures.
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\columnwidth]{evidence/cell_03.png}
+\caption{Actual browser capture of executed notebook cell 3.}
+\end{figure}
 \section{Contribution and AI disclosure}
-Almas Gabdisalim prepared the project environment, downloaded the course data and supplied access to the local project (initial setup commit 2f49cb1). ChatGPT/Codex assistance, permitted by the instructor according to the student, was used to draft and run the notebook, diagnose numerical overlap and draft this report. The executed notebook preserves the actual generated results (AI-assisted implementation commit b19d673). [Complete the individual contribution statement with names, Git commit references and what each student personally checked and can explain before submission.]
+Almas Gabdisalim prepared the environment and downloaded the course data (initial setup commit 2f49cb1). AI-assisted implementation and experiment execution are recorded in commit b19d673. According to the student, the instructor permits AI assistance. ChatGPT/Codex helped write and run the notebook, diagnose numerical overlap, and draft the report.
+
+The group plans the following division of independent review and defense: Almas Gabdisalim --- technical implementation, preprocessing, leakage checks, model training and reproducibility; Farkhad Akanov --- exploratory analysis, model comparison, error analysis and interpretation; Abylaikhan Sapargaliuly --- dataset description, evidence organization, report formatting and submission checklist. These are assigned responsibilities, not verified completed individual contributions. Each student should confirm their own work and record it in Git before submission.
+\clearpage
+\includepdf[pages=-,pagecommand={}]{notebook_evidence_rendered.pdf}
 \end{document}
-
-
-
-
-
