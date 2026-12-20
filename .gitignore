@@ -13,3 +13,5 @@ report/*.zip
 DLC_A1_*.zip
 results/mlp_seeds_partial.csv
 git_history.txt
+report/evidence_html/
+export_evidence.py
