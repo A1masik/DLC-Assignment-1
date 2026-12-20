@@ -39,7 +39,7 @@ The notebook runs Tasks 1-6 in order and saves results, plots, split information
 
 ## Evidence and review
 
-The IEEE PDF was compiled successfully in Overleaf. The appendix contains a real browser screenshot of cell 3 and 29 PDF-rendered pages of code and output. They are not all direct screenshots. If direct screenshots are required for every task, follow `report/EVIDENCE_CHECKLIST.md`.
+The IEEE PDF was compiled successfully in Overleaf (27 pages: 4 main report, 1 appendix overview, 22 screenshot pages). The appendix contains 14 actual full-page Chrome screenshots of the executed notebook HTML, covering Tasks 1-6. The original PNGs are in report/evidence/. See report/EVIDENCE_CHECKLIST.md. The full notebook PDF render is separate.
 
 Planned review and defense:
 - Almas: implementation, data preparation, training and leakage checks.

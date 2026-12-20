@@ -158,16 +158,11 @@ We found many duplicate rows, conflicting labels, invalid values and duplicate c
 \onecolumn
 \appendices
 \section{Evidence}
-The executed notebook contains the code, execution counters and outputs from the experiment. Fig.~\ref{fig:evidence} is a screenshot taken in Chrome from the exported notebook. The following pages contain PDF renders of the actual notebook code and outputs. They are not direct screenshots.
-\begin{figure}[!h]
-\centering
-\includegraphics[width=.95\textwidth,trim=0 390pt 0 0,clip]{evidence/cell_03.png}
-\caption{Browser screenshot of executed notebook cell 3.}\label{fig:evidence}
-\end{figure}
+The appendix contains 14 actual full-page Chrome screenshots of the executed notebook HTML. They cover Tasks 1--6 and show code and outputs. Long screenshots are split across pages for readability. Original PNG files are included with the project. The full notebook and its separate PDF render are also available.
 \section{Contribution and AI disclosure}
 Almas Gabdisalim set up the project and downloaded the dataset (Git commit 2f49cb1). The AI-assisted implementation and experiment are in commit b19d673. The student confirmed that AI assistance is allowed by the instructor. ChatGPT/Codex helped write and run the notebook, check rounding and prepare this report.
 
 The planned work for independent review and defense is: Almas Gabdisalim (implementation, preprocessing, training and leakage checks); Farkhad Akanov (data analysis, model comparison and error analysis); Abylaikhan Sapargaliuly (dataset description, evidence, formatting and submission checklist). These are planned roles. Each member needs to confirm the work they personally completed and record it in Git.
 \clearpage
-\includepdf[pages=-,pagecommand={}]{notebook_evidence_rendered.pdf}
+\includepdf[pages=-,pagecommand={},fitpaper=true]{notebook_screenshots.pdf}
 \end{document}
