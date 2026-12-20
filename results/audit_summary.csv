@@ -1,0 +1,9 @@
+Finding,Count,Conclusion
+Exact duplicate extras,331200,Remove before split.
+Conflicting rows,7144,Exclude ambiguous groups.
+NaN cells,1358,Impute with training median.
+Infinity cells,4376,Convert to missing.
+Negative cells,2446321,Retain window sentinel -1; clip others.
+Constant features,8,Train-only variance filter.
+Identical columns,14,Remove before deduplication.
+Web attack labels,2180,Normalize label strings.

@@ -9,3 +9,7 @@ training_stdout.log
 training_stderr.log
 patch_notebook.py
 patch_resume.py
+report/*.zip
+DLC_A1_*.zip
+results/mlp_seeds_partial.csv
+git_history.txt

@@ -1,0 +1,79 @@
+,NaN,Infinity,Negative,Distinct
+Destination Port,0,0,0,53805
+Flow Duration,0,0,115,1012061
+Total Fwd Packets,0,0,0,1432
+Total Backward Packets,0,0,0,1747
+Total Length of Fwd Packets,0,0,0,17928
+Total Length of Bwd Packets,0,0,0,64698
+Fwd Packet Length Max,0,0,0,5279
+Fwd Packet Length Min,0,0,0,384
+Fwd Packet Length Mean,0,0,0,85557
+Fwd Packet Length Std,0,0,0,241199
+Bwd Packet Length Max,0,0,0,4838
+Bwd Packet Length Min,0,0,0,583
+Bwd Packet Length Mean,0,0,0,133411
+Bwd Packet Length Std,0,0,0,234225
+Flow Bytes/s,1358,1509,85,1527321
+Flow Packets/s,0,2867,115,1165221
+Flow IAT Mean,0,0,115,1139155
+Flow IAT Std,0,0,0,999578
+Flow IAT Max,0,0,115,579137
+Flow IAT Min,0,0,2891,136019
+Fwd IAT Total,0,0,0,491588
+Fwd IAT Mean,0,0,0,728829
+Fwd IAT Std,0,0,0,679079
+Fwd IAT Max,0,0,0,436099
+Fwd IAT Min,0,0,17,109897
+Bwd IAT Total,0,0,0,413948
+Bwd IAT Mean,0,0,0,663929
+Bwd IAT Std,0,0,0,700222
+Bwd IAT Max,0,0,0,367233
+Bwd IAT Min,0,0,0,65796
+Fwd PSH Flags,0,0,0,2
+Bwd PSH Flags,0,0,0,1
+Fwd URG Flags,0,0,0,2
+Bwd URG Flags,0,0,0,1
+Fwd Header Length,0,0,35,3768
+Bwd Header Length,0,0,22,3944
+Fwd Packets/s,0,0,0,1145868
+Bwd Packets/s,0,0,0,1038543
+Min Packet Length,0,0,0,215
+Max Packet Length,0,0,0,5708
+Packet Length Mean,0,0,0,194339
+Packet Length Std,0,0,0,396472
+Packet Length Variance,0,0,0,395922
+FIN Flag Count,0,0,0,2
+SYN Flag Count,0,0,0,2
+RST Flag Count,0,0,0,2
+PSH Flag Count,0,0,0,2
+ACK Flag Count,0,0,0,2
+URG Flag Count,0,0,0,2
+CWE Flag Count,0,0,0,2
+ECE Flag Count,0,0,0,2
+Down/Up Ratio,0,0,0,31
+Average Packet Size,0,0,0,191898
+Avg Fwd Segment Size,0,0,0,85557
+Avg Bwd Segment Size,0,0,0,133411
+Fwd Header Length.1,0,0,35,3768
+Fwd Avg Bytes/Bulk,0,0,0,1
+Fwd Avg Packets/Bulk,0,0,0,1
+Fwd Avg Bulk Rate,0,0,0,1
+Bwd Avg Bytes/Bulk,0,0,0,1
+Bwd Avg Packets/Bulk,0,0,0,1
+Bwd Avg Bulk Rate,0,0,0,1
+Subflow Fwd Packets,0,0,0,1432
+Subflow Fwd Bytes,0,0,0,17928
+Subflow Bwd Packets,0,0,0,1747
+Subflow Bwd Bytes,0,0,0,64737
+Init_Win_bytes_forward,0,0,1001189,12151
+Init_Win_bytes_backward,0,0,1441552,13112
+act_data_pkt_fwd,0,0,0,1093
+min_seg_size_forward,0,0,35,27
+Active Mean,0,0,0,325795
+Active Std,0,0,0,201882
+Active Max,0,0,0,299565
+Active Min,0,0,0,175670
+Idle Mean,0,0,0,197144
+Idle Std,0,0,0,196816
+Idle Max,0,0,0,148873
+Idle Min,0,0,0,223576

@@ -1,0 +1,4 @@
+split_pair,float32_intermediate_rounding,float32_rounding
+train/test,2,60
+train/validation,9,52
+validation/test,1,25

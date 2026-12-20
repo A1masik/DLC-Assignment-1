@@ -1,0 +1,150 @@
+split_pair,cause,differing_features
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Bytes/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s; Bwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std
+train/validation,float32_intermediate_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s; Bwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Bytes/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_intermediate_rounding,Flow Duration; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_intermediate_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_intermediate_rounding,Flow Duration; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_intermediate_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_intermediate_rounding,Flow Duration; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_intermediate_rounding,Flow Duration; Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_intermediate_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_intermediate_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Flow Bytes/s
+train/validation,float32_rounding,Flow Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/validation,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/validation,float32_rounding,Fwd Packets/s; Bwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_intermediate_rounding,Flow Duration; Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Bytes/s
+train/test,float32_rounding,Flow Packets/s
+train/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Bytes/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Bytes/s
+train/test,float32_intermediate_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Bytes/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Bytes/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std
+train/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow Bytes/s
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+train/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Bytes/s
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Bytes/s
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Bytes/s
+validation/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+validation/test,float32_intermediate_rounding,Flow IAT Std; Fwd IAT Std
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Bytes/s
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Bytes/s
+validation/test,float32_rounding,Flow IAT Std
+validation/test,float32_rounding,Flow IAT Std; Fwd IAT Std
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Bytes/s
+validation/test,float32_rounding,Flow Packets/s; Fwd Packets/s
+validation/test,float32_rounding,Flow Bytes/s; Flow Packets/s; Fwd Packets/s

@@ -1,0 +1,7 @@
+model,parameter,validation_AP
+Logistic Regression,0.1,0.9588848524614955
+Logistic Regression,1.0,0.9648839522350574
+Logistic Regression,10.0,0.9680454885254717
+Histogram Gradient Boosting,15.0,0.9997798023432583
+Histogram Gradient Boosting,31.0,0.9998569896034123
+Histogram Gradient Boosting,63.0,0.9998696901572612
